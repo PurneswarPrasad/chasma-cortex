@@ -172,7 +172,9 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
   let intent = parseIntentRules(sanitized.text, reference);
   trace.push(step("query_intent_parser", p0, `Parsed ${intent.colours.length} colour(s), ${intent.shapes.length} shape(s), language ${intent.language}.`));
 
-  if (request.useLlm !== false) {
+  if (request.useLlm === false) {
+    trace.push(step("llm_query_parse", now(), "LLM skipped for this request (useLlm: false); deterministic parser only.", "none"));
+  } else {
     const llm = await parseWithLlm(intent.sanitized);
     if (llm) {
       trace.push(llm.step);

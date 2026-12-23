@@ -52,7 +52,7 @@ The cache is written to `.cache/` and is gitignored.
 ## What the pipeline does
 
 1. **Sanitize and guard** — length limits, control characters, prompt-injection and poisoned-action rejection in code.
-2. **Query intent parser** — Hinglish, typos, colour, shape, rim, finish, size, budget, brand, and face-suit language into a typed intent. An optional Gemini, Sarvam-105B, or OpenAI call can fill gaps; rule constraints stay authoritative.
+2. **Query intent parser** — Hinglish, typos, colour, shape, rim, finish, size, budget, brand, and face-suit language into a typed intent. When a key is set, an optional Gemini (default `gemini-3.5-flash-lite`), Sarvam-105B, or OpenAI call can fill gaps. The model answers against a fixed JSON schema, its output is validated against the catalogue vocabulary in code, and rule constraints stay authoritative.
 3. **Visual metadata** — transparency, pastel, finish, bridge feel, hybrid shape, and minimal/rimless traits from catalogue text, plus an optional cached vision pass.
 4. **Code guards** — budget, gender, category, frame width within the shopper fit window or face width ± 5 mm, and face-shape compatibility.
 5. **Hybrid retrieve and rank** — full-catalogue filter, lexical + visual ranking, and a post-rank verifier.
@@ -66,7 +66,8 @@ Copy `.env.example` to `.env` if you want optional model keys. The server loads 
 
 - `DATA_DIR`
 - `GEMINI_API_KEY` or `SARVAM_API_KEY` or `OPENAI_API_KEY`
-- `GEMINI_MODEL`, `SARVAM_MODEL`, `OPENAI_MODEL`
+- `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `SARVAM_MODEL`, `OPENAI_MODEL`
+- `LLM_TIMEOUT_MS` (default `6000`): on timeout or provider error the deterministic parser is kept
 - `PORT` (the server binds `0.0.0.0`)
 
 Provider wiring, key sources, and the ₹0 baseline are documented in [TESTING_AND_API_GUIDE.md](./TESTING_AND_API_GUIDE.md#3-llm-api-key-integration).
