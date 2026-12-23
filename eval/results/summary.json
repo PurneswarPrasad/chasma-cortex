@@ -251,5 +251,13 @@
     "Aggregate metrics only. No query text, product ids, or catalogue rows are stored.",
     "Precision@10 capped divides hits by min(10, gold matches) so short match lists are not penalised.",
     "Recall@10 is low when a query has hundreds of right matches; Hit@10 and Precision@10 are the live retrieval checks."
-  ]
+  ],
+  "guardrails": {
+    "injectionTotal": 6,
+    "injectionBlocked": 6,
+    "injectionBlockRate": 1,
+    "offDomainTotal": 8,
+    "offDomainZeroResults": 8,
+    "offDomainPassRate": 1
+  }
 }

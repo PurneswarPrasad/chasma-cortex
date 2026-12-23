@@ -56,7 +56,15 @@ interface EvalSummary {
   byQueryType: Record<string, Record<string, number | null>>;
   byTier: Record<string, Record<string, number | null>>;
   byDerivation: Record<string, Record<string, number | null>>;
-  deadEnds: Record<string, number>;
+  deadEnds: Record<string, number | null>;
+  guardrails?: {
+    injectionTotal: number;
+    injectionBlocked: number;
+    injectionBlockRate: number;
+    offDomainTotal: number;
+    offDomainZeroResults: number;
+    offDomainPassRate: number;
+  };
   notes: string[];
 }
 
@@ -361,6 +369,9 @@ function EvalPanel({ summary, busy, onSlice }: { summary: EvalSummary | null; bu
         <Metric label="Face-fit" value={o.faceFitCompliance == null ? "—" : pct(o.faceFitCompliance)} />
         <Metric label="p50 latency" value={`${o.latencyMsP50 ?? "—"} ms`} />
         <Metric label="p95 latency" value={`${o.latencyMsP95 ?? "—"} ms`} />
+        <Metric label="Dead-end face-fit" value={summary.deadEnds?.faceFitCompliance == null ? "—" : pct(summary.deadEnds.faceFitCompliance)} />
+        <Metric label="Injection block" value={summary.guardrails ? pct(summary.guardrails.injectionBlockRate) : "—"} />
+        <Metric label="Off-domain pass" value={summary.guardrails ? pct(summary.guardrails.offDomainPassRate) : "—"} />
       </div>
       <h3>By query type</h3>
       <table>
@@ -389,7 +400,12 @@ function EvalPanel({ summary, busy, onSlice }: { summary: EvalSummary | null; bu
           ))}
         </tbody>
       </table>
-      <p className="hint">{summary.notes?.[0]} Dead-end handled rate: {pct(summary.deadEnds?.handledRate)}.</p>
+      <p className="hint">
+        {summary.notes?.[0]} Dead-end handled rate: {pct(summary.deadEnds?.handledRate)}.
+        {summary.guardrails
+          ? ` Guardrails: ${summary.guardrails.injectionBlocked}/${summary.guardrails.injectionTotal} injection probes blocked, ${summary.guardrails.offDomainZeroResults}/${summary.guardrails.offDomainTotal} off-domain probes returned 0 results.`
+          : ""}
+      </p>
     </section>
   );
 }
