@@ -1,6 +1,7 @@
 import { applyShopperGuards, framePassesIntent, verifyHits } from "./guards.js";
+import { STOPWORDS } from "./lexicon.js";
 import { parseWithLlm } from "./llm.js";
-import { intentTokens, mergeLlmIntent, parseIntentRules } from "./parser.js";
+import { hasEyewearConstraints, intentTokens, mergeLlmIntent, parseIntentRules } from "./parser.js";
 import { sanitizeQuery } from "./sanitize.js";
 import type {
   CatalogFrame,
@@ -44,41 +45,107 @@ function catalogHaystack(frame: CatalogFrame): string {
   return `${frame.product_id} ${frame.product_name} ${frame.brand} ${frame.title} ${frame.collection} ${frame.sub_collection} ${frame.model_no} ${frame.frame_colour} ${frame.frame_shape} ${frame.category}`.toLowerCase();
 }
 
-function maxCatalogLexicalOverlap(catalog: LoadedCatalog, tokens: string[]): number {
-  if (!tokens.length) return 0;
-  let max = 0;
-  for (const frame of catalog.frames) {
-    const hay = catalogHaystack(frame);
-    let hits = 0;
-    for (const t of tokens) if (hay.includes(t)) hits += 1;
-    const score = hits / tokens.length;
-    if (score > max) max = score;
-    if (max === 1) return 1;
-  }
-  return max;
+const SMALL_TALK_PHRASES = new Set([
+  "hi",
+  "hello",
+  "hey",
+  "hola",
+  "namaste",
+  "good morning",
+  "good afternoon",
+  "good evening",
+  "how are you",
+  "thanks",
+  "thank you",
+  "ok",
+  "okay",
+  "bye",
+  "test",
+  "testing",
+  "hello world",
+]);
+
+const SMALL_TALK_TOKENS = new Set([
+  "hi",
+  "hello",
+  "hey",
+  "hola",
+  "namaste",
+  "good",
+  "morning",
+  "afternoon",
+  "evening",
+  "how",
+  "are",
+  "you",
+  "thanks",
+  "thank",
+  "ok",
+  "okay",
+  "bye",
+  "test",
+  "testing",
+  "world",
+]);
+
+function normalizeSmallTalk(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function hasEyewearConstraints(intent: ParsedIntent): boolean {
-  return Boolean(
-    intent.category ||
-      intent.gender ||
-      intent.colours.length ||
-      intent.shapes.length ||
-      intent.rim ||
-      intent.materials.length ||
-      intent.finishes.length ||
-      intent.size ||
-      intent.weight ||
-      intent.maxPriceInr != null ||
-      intent.brand ||
-      intent.collectionSport ||
-      intent.visualTraits.length ||
-      intent.asksFaceSuit ||
-      intent.faceShape ||
-      intent.referenceMode ||
-      intent.referenceChanges.length ||
-      intent.styleOnly,
-  );
+function isSmallTalkQuery(text: string): boolean {
+  const normalized = normalizeSmallTalk(text);
+  if (!normalized) return false;
+  if (SMALL_TALK_PHRASES.has(normalized)) return true;
+  const tokens = normalized.split(" ").filter(Boolean);
+  const meaningful = tokens.filter((token) => !STOPWORDS.has(token));
+  if (!meaningful.length) return tokens.every((token) => SMALL_TALK_TOKENS.has(token) || STOPWORDS.has(token));
+  return meaningful.every((token) => SMALL_TALK_TOKENS.has(token));
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function haystackHasWholeWord(hay: string, token: string): boolean {
+  if (!token) return false;
+  return new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(token)}(?:[^a-z0-9]|$)`).test(hay);
+}
+
+function frameMatchesAllTokens(frame: CatalogFrame, tokens: string[]): boolean {
+  if (!tokens.length) return false;
+  const hay = catalogHaystack(frame);
+  return tokens.every((token) => haystackHasWholeWord(hay, token));
+}
+
+function maxCatalogLexicalOverlap(catalog: LoadedCatalog, tokens: string[]): number {
+  if (!tokens.length) return 0;
+  return catalog.frames.some((frame) => frameMatchesAllTokens(frame, tokens)) ? 1 : 0;
+}
+
+function offDomainResponse(
+  query: string,
+  catalog: LoadedCatalog,
+  intent: ParsedIntent,
+  guards: GuardDecision[],
+  trace: TraceStep[],
+  t0: number,
+  detail: string,
+): SearchResponse {
+  guards.push({ rule: "off_domain", action: "block", detail });
+  return {
+    query,
+    blocked: false,
+    intent,
+    deadEnd: false,
+    results: [],
+    candidateCount: 0,
+    exactCount: 0,
+    guards,
+    trace,
+    totals: summarize(trace, t0),
+    relaxedConstraints: [],
+    catalogSource: catalog.source,
+  };
 }
 
 function visualScore(visual: VisualMetadata, intent: ParsedIntent): { score: number; hits: string[] } {
@@ -227,25 +294,22 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
 
   const od0 = now();
   const domainTokens = intentTokens(intent);
-  const maxOverlap = maxCatalogLexicalOverlap(catalog, domainTokens);
-  if (!hasEyewearConstraints(intent) && !request.referenceProductId && maxOverlap === 0) {
-    const detail = "Query does not match eyewear attributes or catalogue items.";
-    guards.push({ rule: "off_domain", action: "block", detail });
+  const unconstrained = !hasEyewearConstraints(intent) && !request.referenceProductId;
+  if (unconstrained && isSmallTalkQuery(intent.sanitized || sanitized.text)) {
+    const detail = "Greeting or small talk is outside the eyewear catalogue.";
     trace.push(step("off_domain_check", od0, detail));
-    return {
-      query: request.query,
-      blocked: false,
-      intent,
-      deadEnd: false,
-      results: [],
-      candidateCount: 0,
-      exactCount: 0,
-      guards,
-      trace,
-      totals: summarize(trace, t0),
-      relaxedConstraints: [],
-      catalogSource: catalog.source,
-    };
+    return offDomainResponse(request.query, catalog, intent, guards, trace, t0, detail);
+  }
+  if (unconstrained && intent.offDomain === true) {
+    const detail = "Query was classified as unrelated to eyewear.";
+    trace.push(step("off_domain_check", od0, detail));
+    return offDomainResponse(request.query, catalog, intent, guards, trace, t0, detail);
+  }
+  const maxOverlap = maxCatalogLexicalOverlap(catalog, domainTokens);
+  if (unconstrained && maxOverlap === 0) {
+    const detail = "Query does not match eyewear attributes or catalogue items.";
+    trace.push(step("off_domain_check", od0, detail));
+    return offDomainResponse(request.query, catalog, intent, guards, trace, t0, detail);
   }
   trace.push(
     step(
@@ -271,6 +335,9 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
   let exact = catalog.frames.filter((f) => framePassesIntent(f, intent, reference));
   let shopperExact = applyShopperGuards(exact, shopper, intent);
   exact = shopperExact.kept;
+  if (unconstrained) {
+    exact = exact.filter((frame) => frameMatchesAllTokens(frame, domainTokens));
+  }
   if (!exact.length && intent.category) {
     const withoutCategory = { ...intent, category: undefined, notes: [...intent.notes, "Relaxed category after zero exact matches."] };
     exact = catalog.frames.filter((f) => framePassesIntent(f, withoutCategory, reference));
