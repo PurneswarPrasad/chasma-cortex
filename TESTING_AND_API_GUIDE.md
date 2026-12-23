@@ -102,7 +102,7 @@ Start the server, then open `http://localhost:8787`.
 3. **Agent trace**
    - After any search, open **Agent trace**.
    - Pass: parsed intent JSON, guard decisions, and a step table with latency, tokens, and ₹ cost.
-   - With no API key, `llm_query_parse` says the deterministic parser was used and cost is ₹0.000.
+   - With no API key, `llm_query_parse` says the deterministic parser was used and cost is ₹0.000. With `useLlm: false`, the same step records that the LLM was skipped.
 
 4. **Eval dashboard**
    - Open **Eval dashboard**.
@@ -254,7 +254,7 @@ No key is required. The rule, lexicon, visual-trait, guard, and ranker path is t
 
 | Provider | Env var | Default model | Where to get a key |
 | --- | --- | --- | --- |
-| Google Gemini, free tier | `GEMINI_API_KEY` | `GEMINI_MODEL` or `gemini-2.0-flash` | [Google AI Studio API keys](https://aistudio.google.com/apikey) |
+| Google Gemini (default `gemini-3.5-flash-lite`) | `GEMINI_API_KEY` | `GEMINI_MODEL` or `gemini-3.5-flash-lite` | [Google AI Studio API keys](https://aistudio.google.com/apikey) |
 | Sarvam AI, Sarvam-105B | `SARVAM_API_KEY` | `SARVAM_MODEL` or `sarvam-105b` | [Sarvam dashboard](https://dashboard.sarvam.ai/) → API Keys |
 | OpenAI | `OPENAI_API_KEY` | `OPENAI_MODEL` or `gpt-4o-mini` | [OpenAI API keys](https://platform.openai.com/api-keys) |
 
@@ -263,6 +263,7 @@ Optional:
 - `USD_INR` — FX used only to show ₹ cost in the trace. Default `84`.
 - `PORT` — HTTP port. Default `8787`.
 - `DATA_DIR` — catalogue folder.
+- `LLM_TIMEOUT_MS` — per-call LLM timeout. Default `6000`. On timeout or error the deterministic parse is kept.
 
 If more than one key is set, the server uses the first match in this order: Gemini, then OpenAI, then Sarvam. See `activeProvider()` in `src/engine/llm.ts`.
 
@@ -276,7 +277,7 @@ Edit `.env` and set exactly one key, for example:
 
 ```bash
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.0-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Sarvam-105B:
@@ -294,7 +295,7 @@ Confirm the key is visible to the server, without printing the key:
 curl -s http://127.0.0.1:8787/api/health
 ```
 
-Pass: `"llm": true`.
+Pass: `"llm": true`, plus `"llmProvider": "gemini"` and `"llmModel": "gemini-3.5-flash-lite"`.
 
 Never put a key in client code, screenshots, or git. `.env` is gitignored.
 
@@ -312,7 +313,7 @@ Never put a key in client code, screenshots, or git. `.env` is gitignored.
 
 Provider endpoints used by `parseWithLlm()`:
 
-- Gemini: `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`
+- Gemini: `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, key sent in the `x-goog-api-key` header, JSON output constrained by `responseSchema`
 - OpenAI: `https://api.openai.com/v1/chat/completions`
 - Sarvam: `https://api.sarvam.ai/v1/chat/completions` with header `api-subscription-key`
 
@@ -323,14 +324,16 @@ Unchanged:
 - Sanitization and poisoned-action blocking still run first, in `src/engine/sanitize.ts`.
 - Budget, gender, category, face width, and face-shape rules still run in code.
 - `npm run eval` still sets `useLlm: false`, so the public benchmark stays on the ₹0 deterministic path.
-- If the provider call fails, the rule parse is kept and the trace records the HTTP error.
+- If the provider call fails, times out (`LLM_TIMEOUT_MS`), or returns unusable JSON, the rule parse is kept and the trace records why.
+- Model values outside the catalogue vocabulary (for example `rim: "rimless"` vs `Rimless`) are canonicalised or dropped in `normalizeLlmIntent()`, so a bad value cannot empty the results.
+- The trace step `llm_query_parse` shows the provider and model, for example `gemini:gemini-3.5-flash-lite`, and says whether the LLM ran, was skipped (`useLlm: false`), or had no key.
 
 Changed on live search:
 
 - After the rule parser, `parseWithLlm()` asks the model for JSON intent.
 - `mergeLlmIntent()` only fills fields the rules left empty. A rule constraint already found in the query stays authoritative.
 - The trace step `llm_query_parse` records provider, latency, tokens, and estimated ₹ cost.
-- `/api/health` reports `"llm": true`.
+- `/api/health` reports `"llm": true`, `llmProvider`, `llmModel`, and `llmTimeoutMs`.
 
 To force the baseline even when a key is present:
 

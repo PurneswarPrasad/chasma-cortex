@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnvFile } from "../engine/env.js";
 import { loadCatalog } from "../engine/catalog.js";
 import { publicHit, searchCatalog } from "../engine/search.js";
+import { activeModel, activeProvider, llmTimeoutMs } from "../engine/llm.js";
 import type { SearchRequest, ShopperProfile } from "../engine/types.js";
 import { runEval } from "../eval/run.js";
 
@@ -30,7 +31,10 @@ app.get("/api/health", (_req, res) => {
     catalogSource: catalog.source,
     frames: catalog.frames.length,
     dataDir: catalog.dataDir ? "configured" : null,
-    llm: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.SARVAM_API_KEY),
+    llm: Boolean(activeProvider()),
+    llmProvider: activeProvider(),
+    llmModel: activeModel(),
+    llmTimeoutMs: activeProvider() ? llmTimeoutMs() : null,
   });
 });
 

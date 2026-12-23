@@ -301,5 +301,6 @@ export function mergeLlmIntent(base: ParsedIntent, llm: Partial<ParsedIntent>): 
   if (!merged.brand && llm.brand) merged.brand = llm.brand;
   if (llm.visualTraits?.length) merged.visualTraits = unique([...merged.visualTraits, ...llm.visualTraits]);
   if (llm.asksFaceSuit) merged.asksFaceSuit = true;
+  if (!merged.faceShape && llm.faceShape) merged.faceShape = llm.faceShape;
   return merged;
 }
