@@ -1,0 +1,28 @@
+# Confidential Lenskart data and local extracts — never commit
+uploads/
+data/
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.tar.gz
+*.parquet
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Vision / eval private caches (may contain catalogue-derived rows)
+.cache/
+eval/private/
+*.cache.json
+
+# Build
+node_modules/
+dist/
+dist-server/
+.vite/
+coverage/
+*.log
+.DS_Store

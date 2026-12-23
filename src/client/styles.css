@@ -1,0 +1,78 @@
+:root {
+  --ink: #1c1915;
+  --muted: #6b6258;
+  --paper: #f6f1e8;
+  --card: #fffdf9;
+  --line: #e4d9c8;
+  --teal: #0f6e6b;
+  --teal-dark: #0b4f4d;
+  --warn: #8a4b12;
+  --bad: #8d2f2f;
+  --shadow: 0 18px 40px rgba(48, 36, 20, 0.08);
+  font-family: "Source Sans 3", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background:
+  radial-gradient(circle at top left, rgba(15, 110, 107, 0.08), transparent 32%),
+  var(--paper); }
+button, input, select { font: inherit; }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 20px 64px; }
+.hero { display: flex; justify-content: space-between; gap: 24px; align-items: end; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; color: var(--teal); font-weight: 700; }
+h1, h2, h3 { font-family: Fraunces, serif; margin: 0 0 8px; }
+h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; max-width: 16ch; }
+.lede { max-width: 62ch; color: var(--muted); font-size: 18px; }
+.status { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; color: var(--muted); }
+.tabs { display: flex; gap: 8px; margin: 28px 0 16px; }
+.tabs button, .chips button, .searchbar button, .panel button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.tabs button.active, .searchbar button { background: var(--teal); color: white; border-color: var(--teal); }
+.searchbar { display: flex; gap: 8px; }
+.searchbar input { flex: 1; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: white; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+.layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+.profile, .panel, .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.profile { padding: 16px; height: fit-content; }
+.profile label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+.profile input, .profile select { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--ink); }
+.check { flex-direction: row !important; align-items: center; }
+.hint, .meta, .brand, .dims { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { overflow: hidden; }
+.photo { height: 140px; background: #efe7da; display: grid; place-items: center; }
+.photo img { width: 100%; height: 100%; object-fit: contain; }
+.placeholder { color: var(--muted); }
+.card-body { padding: 12px 14px 16px; }
+.card h3 { font-size: 16px; line-height: 1.25; }
+.price { font-weight: 700; margin: 6px 0; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pills span { background: #e7f3f2; color: var(--teal-dark); border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+.banner { padding: 10px 12px; border-radius: 12px; }
+.banner.bad { background: #f8e8e6; color: var(--bad); }
+.banner.warn { background: #f8efe4; color: var(--warn); }
+.panel { padding: 20px; }
+pre { overflow: auto; background: #f3ece1; padding: 12px; border-radius: 12px; }
+.panel { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 16px 0; }
+.metric { background: #f3ece1; border-radius: 14px; padding: 12px; }
+.metric span { display: block; color: var(--muted); font-size: 13px; }
+.metric strong { font-size: 22px; }
+.eval-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.guards { padding-left: 18px; }
+@media (max-width: 860px) {
+  .hero, .layout, .eval-head { display: block; }
+  .status { align-items: flex-start; margin-top: 12px; }
+  .profile { margin-bottom: 16px; }
+  .page { overflow-x: hidden; }
+  table { min-width: 560px; }
+}
