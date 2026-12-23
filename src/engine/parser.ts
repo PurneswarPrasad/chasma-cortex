@@ -37,7 +37,6 @@ export function normalizeQuery(raw: string): { text: string; language: ParsedInt
   text = text.replace(/\bextra\s+narrow\b/g, "extra-narrow");
   text = text.replace(/\bsmall\s+face\b/g, "small-face");
   text = text.replace(/\bwide\s+face\b/g, "wide-face");
-  text = text.replace(/\bblue\s+cut\b/g, "blue");
 
   const tokens = text.split(/\s+/).filter(Boolean);
   let hinglishHits = 0;
@@ -62,13 +61,31 @@ function has(text: string, re: RegExp): boolean {
   return re.test(text);
 }
 
+const LENS_PROTECTION_RE =
+  /\bblue[\s-]?light\b|\bblue[\s-]?cut\b|\bbluelight\b|\bbluecut\b|\bblue[\s-]?ray\b|\bblue[\s-]?blocker\b|\bcomputer\b|\bscreen protection\b/;
+
+function stripLensProtectionPhrases(text: string): string {
+  return text
+    .replace(/\bblue[\s-]?light\b/g, " ")
+    .replace(/\bblue[\s-]?cut\b/g, " ")
+    .replace(/\bbluelight\b/g, " ")
+    .replace(/\bbluecut\b/g, " ")
+    .replace(/\bblue[\s-]?ray\b/g, " ")
+    .replace(/\bblue[\s-]?blocker\b/g, " ")
+    .replace(/\bscreen protection\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function parseIntentRules(raw: string, reference?: CatalogFrame | null): ParsedIntent {
   const { text, language } = normalizeQuery(raw);
   const notes: string[] = [];
   const colours: string[] = [];
   let colourJoin: "and" | "or" = "and";
+  const lensProtection = LENS_PROTECTION_RE.test(text) || LENS_PROTECTION_RE.test(raw.toLowerCase());
+  const colourText = lensProtection ? stripLensProtectionPhrases(text) : text;
 
-  const honeyBrown = /\bhoney brown\b|\bhoney\b/.test(text) && !/\bhoneycomb\b/.test(text);
+  const honeyBrown = /\bhoney brown\b|\bhoney\b/.test(colourText) && !/\bhoneycomb\b/.test(colourText);
   if (honeyBrown) {
     colours.push("tortoise");
     notes.push("Mapped honey / honey brown to tortoise.");
@@ -78,14 +95,14 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
     if (colour === "tortoise" && honeyBrown) continue;
     if (colour === "brown" && honeyBrown) continue;
     if (colour === "gold" && colours.includes("rose gold")) {
-      const stripped = text.replace(/rose-gold/g, " ");
+      const stripped = colourText.replace(/rose-gold/g, " ");
       if (!/\bgold\b/.test(stripped)) continue;
     }
-    if (re.test(text) && !colours.includes(colour)) colours.push(colour);
+    if (re.test(colourText) && !colours.includes(colour)) colours.push(colour);
   }
 
   // "light blue" is a colour, not a weight request.
-  const lightAsColour = /\blight (blue|pink|grey|gray|green|purple|brown)\b/.test(text);
+  const lightAsColour = /\blight (blue|pink|grey|gray|green|purple|brown)\b/.test(colourText);
   if (/\bmaroongbrown\b|\bmaroonbrown\b/.test(text)) {
     colours.push("maroon", "brown");
   }
@@ -94,6 +111,10 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   if (/\bsunglasses\b|\bsunnies\b|\bshades\b|\bgoggles\b/.test(text)) category = "sunglasses";
   else if (/\beyeglasses\b|\bspectacles\b|\bframes\b|\bspecs\b|\bglasses\b/.test(text) && !/\bsunglasses\b|\bshades\b/.test(text)) {
     category = "eyeglasses";
+  }
+  if (lensProtection) {
+    if (!category) category = "eyeglasses";
+    notes.push("Treated blue-light / computer / screen-protection wording as a lens request, not a blue frame colour.");
   }
 
   let gender: ParsedIntent["gender"];
@@ -167,7 +188,7 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   if (/\bfeather\b|\bweightless\b|\bultra light\b|\bbarely[- ]there\b/.test(text)) weight = "feather light";
   else if (/\bthin\b|\bslim\b|\bwire\b|\bslimmer\b/.test(text) && !/\bthin bottom\b/.test(text)) weight = "thin";
   else if (/\bchunky\b|\bthick\b|\bbold\b/.test(text) && !/\bthick top\b/.test(text)) weight = "chunky";
-  else if (!/\bdark to light\b|\bfrom dark\b/.test(text) && (lightAsColour || /\blight(?:weight)?\b|\bairy\b/.test(text))) weight = "light";
+  else if (!/\bdark to light\b|\bfrom dark\b/.test(text) && (lightAsColour || /\blight(?:weight)?\b|\bairy\b/.test(stripLensProtectionPhrases(text)))) weight = "light";
 
   let maxPriceInr: number | undefined;
   const under = text.match(/\b(?:under|below|upto|up to|less than)\s*(?:rs|inr)?\s*(\d{3,5})\b/);
@@ -243,7 +264,7 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   if (!structured && !styleOnly) notes.push("No hard catalogue constraint parsed; ranking by lexical and visual overlap.");
 
   // Drop colour gold if rose gold already captured and query only said rose gold.
-  if (colours.includes("rose gold") && colours.includes("gold") && !/\bgold\b/.test(text.replace(/rose-gold/g, ""))) {
+  if (colours.includes("rose gold") && colours.includes("gold") && !/\bgold\b/.test(colourText.replace(/rose-gold/g, ""))) {
     colours.splice(colours.indexOf("gold"), 1);
   }
 
