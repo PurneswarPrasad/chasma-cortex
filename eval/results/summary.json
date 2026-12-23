@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-12-23T05:36:03.736Z",
+  "catalogFrames": 10000,
+  "labelledQueries": 993,
+  "unlabelledQueries": 261,
+  "provider": "deterministic",
+  "unitCostInrPerQuery": 0,
+  "overall": {
+    "queries": 993,
+    "precisionAt10": 0.8751,
+    "precisionAt10Capped": 0.9138,
+    "recallAt10": 0.1556,
+    "recallAt50": 0.3494,
+    "hitAt10": 0.9557,
+    "mrr": 0.9324,
+    "faceFitCompliance": 1,
+    "latencyMsP50": 3,
+    "latencyMsP95": 14
+  },
+  "byQueryType": {
+    "finish": {
+      "queries": 109,
+      "precisionAt10": 0.8826,
+      "precisionAt10Capped": 0.9606,
+      "recallAt10": 0.2762,
+      "recallAt50": 0.5712,
+      "hitAt10": 0.9633,
+      "mrr": 0.9633,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 8
+    },
+    "transparency": {
+      "queries": 170,
+      "precisionAt10": 0.9065,
+      "precisionAt10Capped": 0.9324,
+      "recallAt10": 0.1428,
+      "recallAt50": 0.3378,
+      "hitAt10": 0.9765,
+      "mrr": 0.9673,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 5,
+      "latencyMsP95": 16
+    },
+    "size_weight": {
+      "queries": 155,
+      "precisionAt10": 0.8426,
+      "precisionAt10Capped": 0.8562,
+      "recallAt10": 0.0743,
+      "recallAt50": 0.2142,
+      "hitAt10": 0.929,
+      "mrr": 0.8897,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 15
+    },
+    "shape_nuance": {
+      "queries": 169,
+      "precisionAt10": 0.8953,
+      "precisionAt10Capped": 0.9349,
+      "recallAt10": 0.1692,
+      "recallAt50": 0.3935,
+      "hitAt10": 0.9586,
+      "mrr": 0.9352,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 2,
+      "latencyMsP95": 8
+    },
+    "face_fit": {
+      "queries": 40,
+      "precisionAt10": 0.95,
+      "precisionAt10Capped": 0.95,
+      "recallAt10": 0.024,
+      "recallAt50": 0.1083,
+      "hitAt10": 0.95,
+      "mrr": 0.95,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 12
+    },
+    "plain": {
+      "queries": 141,
+      "precisionAt10": 0.8766,
+      "precisionAt10Capped": 0.9199,
+      "recallAt10": 0.1167,
+      "recallAt50": 0.2614,
+      "hitAt10": 0.9574,
+      "mrr": 0.927,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 4,
+      "latencyMsP95": 15
+    },
+    "colour_tone": {
+      "queries": 182,
+      "precisionAt10": 0.8198,
+      "precisionAt10Capped": 0.878,
+      "recallAt10": 0.232,
+      "recallAt50": 0.4646,
+      "hitAt10": 0.9505,
+      "mrr": 0.9109,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 4,
+      "latencyMsP95": 12
+    },
+    "style_vibe": {
+      "queries": 24,
+      "precisionAt10": 0.9583,
+      "precisionAt10Capped": 0.9583,
+      "recallAt10": 0.0127,
+      "recallAt50": 0.062,
+      "hitAt10": 0.9583,
+      "mrr": 0.9583,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 6,
+      "latencyMsP95": 13
+    },
+    "bridge_nose": {
+      "queries": 3,
+      "precisionAt10": 1,
+      "precisionAt10Capped": 1,
+      "recallAt10": 0.0211,
+      "recallAt50": 0.1053,
+      "hitAt10": 1,
+      "mrr": 1,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 3
+    }
+  },
+  "byTier": {
+    "strong/best (nuanced)": {
+      "queries": 852,
+      "precisionAt10": 0.8749,
+      "precisionAt10Capped": 0.9128,
+      "recallAt10": 0.162,
+      "recallAt50": 0.364,
+      "hitAt10": 0.9554,
+      "mrr": 0.9333,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 13
+    },
+    "works (straightforward)": {
+      "queries": 141,
+      "precisionAt10": 0.8766,
+      "precisionAt10Capped": 0.9199,
+      "recallAt10": 0.1167,
+      "recallAt50": 0.2614,
+      "hitAt10": 0.9574,
+      "mrr": 0.927,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 4,
+      "latencyMsP95": 15
+    }
+  },
+  "byDerivation": {
+    "hinglish": {
+      "queries": 72,
+      "precisionAt10": 0.8792,
+      "precisionAt10Capped": 0.9278,
+      "recallAt10": 0.2073,
+      "recallAt50": 0.3579,
+      "hitAt10": 0.9583,
+      "mrr": 0.9284,
+      "faceFitCompliance": null,
+      "latencyMsP50": 3,
+      "latencyMsP95": 12
+    },
+    "plain_language": {
+      "queries": 88,
+      "precisionAt10": 0.7898,
+      "precisionAt10Capped": 0.8,
+      "recallAt10": 0.0705,
+      "recallAt50": 0.1853,
+      "hitAt10": 0.9318,
+      "mrr": 0.8918,
+      "faceFitCompliance": null,
+      "latencyMsP50": 4,
+      "latencyMsP95": 21
+    },
+    "real": {
+      "queries": 482,
+      "precisionAt10": 0.9068,
+      "precisionAt10Capped": 0.9277,
+      "recallAt10": 0.1237,
+      "recallAt50": 0.3136,
+      "hitAt10": 0.9585,
+      "mrr": 0.9393,
+      "faceFitCompliance": null,
+      "latencyMsP50": 3,
+      "latencyMsP95": 15
+    },
+    "typo": {
+      "queries": 45,
+      "precisionAt10": 0.8556,
+      "precisionAt10Capped": 0.8844,
+      "recallAt10": 0.1401,
+      "recallAt50": 0.3284,
+      "hitAt10": 0.9111,
+      "mrr": 0.9111,
+      "faceFitCompliance": null,
+      "latencyMsP50": 2,
+      "latencyMsP95": 9
+    },
+    "reference_photo": {
+      "queries": 91,
+      "precisionAt10": 0.8967,
+      "precisionAt10Capped": 0.944,
+      "recallAt10": 0.1307,
+      "recallAt50": 0.3193,
+      "hitAt10": 1,
+      "mrr": 0.9554,
+      "faceFitCompliance": null,
+      "latencyMsP50": 3,
+      "latencyMsP95": 10
+    },
+    "combined": {
+      "queries": 109,
+      "precisionAt10": 0.833,
+      "precisionAt10Capped": 0.9278,
+      "recallAt10": 0.2718,
+      "recallAt50": 0.5062,
+      "hitAt10": 0.9725,
+      "mrr": 0.939,
+      "faceFitCompliance": null,
+      "latencyMsP50": 3,
+      "latencyMsP95": 9
+    },
+    "face_paired": {
+      "queries": 106,
+      "precisionAt10": 0.8321,
+      "precisionAt10Capped": 0.9075,
+      "recallAt10": 0.2445,
+      "recallAt50": 0.5165,
+      "hitAt10": 0.9245,
+      "mrr": 0.9198,
+      "faceFitCompliance": 1,
+      "latencyMsP50": 3,
+      "latencyMsP95": 11
+    }
+  },
+  "deadEnds": {
+    "queries": 261,
+    "returnedResults": 261,
+    "handled": 261,
+    "handledRate": 1,
+    "latencyMsP50": 17,
+    "latencyMsP95": 30
+  },
+  "notes": [
+    "Aggregate metrics only. No query text, product ids, or catalogue rows are stored.",
+    "Precision@10 capped divides hits by min(10, gold matches) so short match lists are not penalised.",
+    "Recall@10 is low when a query has hundreds of right matches; Hit@10 and Precision@10 are the live retrieval checks."
+  ]
+}
