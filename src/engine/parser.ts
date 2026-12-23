@@ -29,14 +29,26 @@ export function normalizeQuery(raw: string): { text: string; language: ParsedInt
   text = text.replace(/₹/g, " rs ");
   text = text.replace(/[^a-z0-9+\-./\s]/g, " ");
   text = text.replace(/\bclip\s+on\b/g, "clip-on");
-  text = text.replace(/\bcat\s+eye\b/g, "cat-eye");
+  text = text.replace(/\bcat\s+eyes?\b/g, "cat-eye");
+  text = text.replace(/\bcateyes\b/g, "cat-eye");
   text = text.replace(/\bhalf\s+rim\b/g, "half-rim");
+  text = text.replace(/\bhalf\s+frames?\b/g, "half-rim");
+  text = text.replace(/\bsemi[- ]frameless\b/g, "half-rim");
   text = text.replace(/\bfull\s+rim\b/g, "full-rim");
+  text = text.replace(/\brim\s*less\b/g, "rimless");
+  text = text.replace(/\brim\s+les\b/g, "rimless");
+  text = text.replace(/\brim\s+lees\b/g, "rimless");
   text = text.replace(/\brose\s+gold\b/g, "rose-gold");
   text = text.replace(/\bextra\s+wide\b/g, "extra-wide");
   text = text.replace(/\bextra\s+narrow\b/g, "extra-narrow");
   text = text.replace(/\bsmall\s+face\b/g, "small-face");
   text = text.replace(/\bwide\s+face\b/g, "wide-face");
+  text = text.replace(/\bblue\s+lens(?:es)?\b/g, "eyeglasses");
+  text = text.replace(/\bbluelens(?:es)?\b/g, "eyeglasses");
+  text = text.replace(
+    /\b(dark|light|matte|matt|shiny)(black|blue|grey|gray|brown|green|pink|gold|silver|red|purple|white|navy|orange|yellow|maroon)\b/g,
+    "$1 $2",
+  );
 
   const tokens = text.split(/\s+/).filter(Boolean);
   let hinglishHits = 0;
@@ -49,10 +61,12 @@ export function normalizeQuery(raw: string): { text: string; language: ParsedInt
   });
   let joined = mapped.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   joined = joined.replace(/\bclip\s+on\b/g, "clip-on");
-  joined = joined.replace(/\bcat\s+eye\b/g, "cat-eye");
+  joined = joined.replace(/\bcat\s+eyes?\b/g, "cat-eye");
   joined = joined.replace(/\brose\s+gold\b/g, "rose-gold");
   joined = joined.replace(/\bfull\s+rim\b/g, "full-rim");
   joined = joined.replace(/\bhalf\s+rim\b/g, "half-rim");
+  joined = joined.replace(/\bhalf\s+frames?\b/g, "half-rim");
+  joined = joined.replace(/\bsemi[- ]frameless\b/g, "half-rim");
   const language: ParsedIntent["language"] = hinglishHits >= 2 ? "hinglish" : hinglishHits === 1 ? "mixed" : "en";
   return { text: joined, language, hinglishHits };
 }
@@ -62,7 +76,7 @@ function has(text: string, re: RegExp): boolean {
 }
 
 const LENS_PROTECTION_RE =
-  /\bblue[\s-]?light\b|\bblue[\s-]?cut\b|\bbluelight\b|\bbluecut\b|\bblue[\s-]?ray\b|\bblue[\s-]?blocker\b|\bcomputer\b|\bscreen protection\b/;
+  /\bblue[\s-]?light\b|\bblue[\s-]?cut\b|\bbluelight\b|\bbluecut\b|\bblue[\s-]?ray\b|\bblue[\s-]?blocker\b|\bblue[\s-]?lens(?:es)?\b|\bbluelens(?:es)?\b|\bcomputer\b|\bscreen protection\b/;
 
 function stripLensProtectionPhrases(text: string): string {
   return text
@@ -72,6 +86,8 @@ function stripLensProtectionPhrases(text: string): string {
     .replace(/\bbluecut\b/g, " ")
     .replace(/\bblue[\s-]?ray\b/g, " ")
     .replace(/\bblue[\s-]?blocker\b/g, " ")
+    .replace(/\bblue[\s-]?lens(?:es)?\b/g, " ")
+    .replace(/\bbluelens(?:es)?\b/g, " ")
     .replace(/\bscreen protection\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -109,12 +125,12 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
 
   let category: ParsedIntent["category"];
   if (/\bsunglasses\b|\bsunnies\b|\bshades\b|\bgoggles\b/.test(text)) category = "sunglasses";
-  else if (/\beyeglasses\b|\bspectacles\b|\bframes\b|\bspecs\b|\bglasses\b/.test(text) && !/\bsunglasses\b|\bshades\b/.test(text)) {
+  else if (/\beyeglasses\b|\bspectacles\b|\bframes\b|\bspecs\b|\bspex\b|\bspec\b|\bglasses\b/.test(text) && !/\bsunglasses\b|\bshades\b/.test(text)) {
     category = "eyeglasses";
   }
   if (lensProtection) {
     if (!category) category = "eyeglasses";
-    notes.push("Treated blue-light / computer / screen-protection wording as a lens request, not a blue frame colour.");
+    notes.push("Treated blue-light / blue-lens / computer / screen-protection wording as a lens request, not a blue frame colour.");
   }
 
   let gender: ParsedIntent["gender"];
@@ -128,10 +144,10 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   if (/\bsquare\b/.test(text) && !shapes.includes("Square")) shapes.push("Square");
   if (/\bsquare face\b/.test(text) && !shapes.includes("Square")) shapes.push("Square");
   if (/\bcircle face\b|\bcircles face\b|\bgol face\b/.test(text) && !shapes.includes("Round")) shapes.push("Round");
-  if (/\bcat-eye\b|\bcateye\b|\bbutterfly\b|\bupswept\b/.test(text)) shapes.push("Cat Eye");
+  if (/\bcat-eye\b|\bcateye\b|\bcateyes\b|\bcat eyes\b|\bbutterfly\b|\bupswept\b/.test(text)) shapes.push("Cat Eye");
   if (/\baviator\b|\bnavigator\b|\bteardrop\b|\bpilots?\b/.test(text)) shapes.push("Aviator");
   if (/\bclubmaster\b|\bbrowline\b|\bthick top\b|\btop bar\b/.test(text)) shapes.push("Clubmaster");
-  if (/\bgeometric\b|\bhexagon|\bsix[- ]sided\b|\bangular\b|\bedgy\b/.test(text)) shapes.push("Geometric");
+  if (/\bgeometric\b|\bhexagon|\bheagonal\b|\bsix[- ]sided\b|\bangular\b|\bedgy\b/.test(text)) shapes.push("Geometric");
   if (/\boval\b/.test(text) && !/\boval face\b/.test(text)) shapes.push("Oval");
   if (/\bround\b/.test(text) && !/\bround(?:er)?(?:\s+\w+){0,2}\s+face\b/.test(text)) shapes.push("Round");
   if (/\bsports?\b/.test(text) && /\b(sunglass|goggle|shade)/.test(text)) {
@@ -157,8 +173,8 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   }
 
   let rim: ParsedIntent["rim"];
-  if (/\brimless\b/.test(text)) rim = "Rimless";
-  else if (/\bhalf-rim\b|\bhalf rim\b|\bsupra\b/.test(text)) rim = "Half Rim";
+  if (/\brimless\b|\bframeless\b|\bscrewless\b|\brim less\b|\brim les\b|\brim lees\b/.test(text)) rim = "Rimless";
+  else if (/\bhalf-rim\b|\bhalf rim\b|\bhalf[- ]frames?\b|\bsemi[- ]frameless\b|\bsupra\b/.test(text)) rim = "Half Rim";
   else if (/\bfull-rim\b|\bfull rim\b|\brimmed\b/.test(text)) rim = "Full Rim";
 
   const materials: MaterialFamily[] = [];
@@ -180,7 +196,7 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   let size: SizeBand | undefined;
   if (/\bextra-wide\b|\bxxl\b|\bextra wide\b/.test(text)) size = "extra wide";
   else if (/\bextra-narrow\b|\bextra narrow\b/.test(text)) size = "extra narrow";
-  else if (/\bwide\b|\bbig\b|\blarge\b|\bwide-face\b|\bchubby\b/.test(text)) size = "wide";
+  else if (/\bwide\b|\bbig\b|\blarge\b|\bwide-face\b|\bchubby\b|\boversized\b|\boversize\b/.test(text)) size = "wide";
   else if (/\bnarrow\b|\bsmall-face\b|\bsmall\b|\bpetite\b/.test(text)) size = "narrow";
   else if (/\bmedium\b/.test(text)) size = "medium";
 
@@ -227,6 +243,9 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   if (/\bexpensive\b|\bold money\b|\bpremium\b/.test(text)) visualTraits.push("premium");
   if (/\boffice\b/.test(text)) visualTraits.push("office");
   if (/\bvintage\b|\bretro\b|\bold[- ]school\b/.test(text)) visualTraits.push("vintage");
+  if (/\bmarble\b/.test(text)) visualTraits.push("marble");
+  if (/\bfancy\b/.test(text)) visualTraits.push("premium");
+  if (/\bkeyhole\b|\bkeyhoe\b/.test(text)) visualTraits.push("keyhole");
 
   let faceShape: string | undefined;
   const hinglishRoundFrames = /\bgol\b/.test(raw.toLowerCase()) && /\bchehr/.test(raw.toLowerCase());
@@ -235,9 +254,10 @@ export function parseIntentRules(raw: string, reference?: CatalogFrame | null): 
   else if (/\bheart(?: shaped)? face\b|\bheart shaped\b/.test(text)) faceShape = "Heart";
   else if (/\boval face\b/.test(text)) faceShape = "Oval";
   else if (/\boblong face\b|\blong(?:\s+\w+){0,2}\s+face\b/.test(text)) faceShape = "Oblong";
+  else if (/\bdiamond(?: shaped)? face\b|\bdiamond shaped\b/.test(text)) faceShape = "Diamond";
 
   const asksFaceSuit = Boolean(faceShape) ||
-    /\bface shape\b|\bchubby face\b|\bwhich frames suit\b|\bwhat frames suit\b|\bsuit me\b|\bfor my face\b|\bfit my face\b|\bthat suit\b/.test(text);
+    /\bface shape\b|\bface shap\b|\bchubby face\b|\bwhich frames suit\b|\bwhat frames suit\b|\bsuit me\b|\bfor my face\b|\bfit my face\b|\bmy face\b|\bthat suit\b|\bface match\b|\bface trial\b|\bface check\b|\bface recognition\b|\bface suitable\b|\bface test\b/.test(text);
 
   const referenceChanges: string[] = [];
   let referenceMode: ParsedIntent["referenceMode"];
@@ -326,7 +346,8 @@ export function hasEyewearConstraints(intent: ParsedIntent): boolean {
       intent.faceShape ||
       intent.referenceMode ||
       intent.referenceChanges.length ||
-      intent.styleOnly,
+      intent.styleOnly ||
+      /\bunisex\b/.test(intent.sanitized),
   );
 }
 

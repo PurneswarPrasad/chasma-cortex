@@ -106,20 +106,19 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function haystackHasWholeWord(hay: string, token: string): boolean {
-  if (!token) return false;
-  return new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(token)}(?:[^a-z0-9]|$)`).test(hay);
+function compileWholeWordMatchers(tokens: string[]): RegExp[] {
+  return tokens.filter(Boolean).map((token) => new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(token)}(?:[^a-z0-9]|$)`));
 }
 
-function frameMatchesAllTokens(frame: CatalogFrame, tokens: string[]): boolean {
-  if (!tokens.length) return false;
+function frameMatchesAllMatchers(frame: CatalogFrame, matchers: RegExp[]): boolean {
+  if (!matchers.length) return false;
   const hay = catalogHaystack(frame);
-  return tokens.every((token) => haystackHasWholeWord(hay, token));
+  return matchers.every((matcher) => matcher.test(hay));
 }
 
-function maxCatalogLexicalOverlap(catalog: LoadedCatalog, tokens: string[]): number {
-  if (!tokens.length) return 0;
-  return catalog.frames.some((frame) => frameMatchesAllTokens(frame, tokens)) ? 1 : 0;
+function maxCatalogLexicalOverlap(catalog: LoadedCatalog, matchers: RegExp[]): number {
+  if (!matchers.length) return 0;
+  return catalog.frames.some((frame) => frameMatchesAllMatchers(frame, matchers)) ? 1 : 0;
 }
 
 function offDomainResponse(
@@ -305,7 +304,8 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
     trace.push(step("off_domain_check", od0, detail));
     return offDomainResponse(request.query, catalog, intent, guards, trace, t0, detail);
   }
-  const maxOverlap = maxCatalogLexicalOverlap(catalog, domainTokens);
+  const tokenMatchers = unconstrained ? compileWholeWordMatchers(domainTokens) : [];
+  const maxOverlap = unconstrained ? maxCatalogLexicalOverlap(catalog, tokenMatchers) : 0;
   if (unconstrained && maxOverlap === 0) {
     const detail = "Query does not match eyewear attributes or catalogue items.";
     trace.push(step("off_domain_check", od0, detail));
@@ -315,9 +315,9 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
     step(
       "off_domain_check",
       od0,
-      hasEyewearConstraints(intent) || request.referenceProductId
-        ? "Eyewear constraints present; continuing retrieval."
-        : `Catalogue lexical overlap ${maxOverlap.toFixed(2)}; continuing retrieval.`,
+      unconstrained
+        ? `Catalogue lexical overlap ${maxOverlap.toFixed(2)}; continuing retrieval.`
+        : "Eyewear constraints present; skipped full-catalogue lexical scan.",
     ),
   );
 
@@ -336,7 +336,7 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
   let shopperExact = applyShopperGuards(exact, shopper, intent);
   exact = shopperExact.kept;
   if (unconstrained) {
-    exact = exact.filter((frame) => frameMatchesAllTokens(frame, domainTokens));
+    exact = exact.filter((frame) => frameMatchesAllMatchers(frame, tokenMatchers));
   }
   if (!exact.length && intent.category) {
     const withoutCategory = { ...intent, category: undefined, notes: [...intent.notes, "Relaxed category after zero exact matches."] };
