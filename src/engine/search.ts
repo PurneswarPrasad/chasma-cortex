@@ -40,6 +40,47 @@ function lexicalScore(frame: CatalogFrame, tokens: string[]): number {
   return hits / tokens.length;
 }
 
+function catalogHaystack(frame: CatalogFrame): string {
+  return `${frame.product_id} ${frame.product_name} ${frame.brand} ${frame.title} ${frame.collection} ${frame.sub_collection} ${frame.model_no} ${frame.frame_colour} ${frame.frame_shape} ${frame.category}`.toLowerCase();
+}
+
+function maxCatalogLexicalOverlap(catalog: LoadedCatalog, tokens: string[]): number {
+  if (!tokens.length) return 0;
+  let max = 0;
+  for (const frame of catalog.frames) {
+    const hay = catalogHaystack(frame);
+    let hits = 0;
+    for (const t of tokens) if (hay.includes(t)) hits += 1;
+    const score = hits / tokens.length;
+    if (score > max) max = score;
+    if (max === 1) return 1;
+  }
+  return max;
+}
+
+function hasEyewearConstraints(intent: ParsedIntent): boolean {
+  return Boolean(
+    intent.category ||
+      intent.gender ||
+      intent.colours.length ||
+      intent.shapes.length ||
+      intent.rim ||
+      intent.materials.length ||
+      intent.finishes.length ||
+      intent.size ||
+      intent.weight ||
+      intent.maxPriceInr != null ||
+      intent.brand ||
+      intent.collectionSport ||
+      intent.visualTraits.length ||
+      intent.asksFaceSuit ||
+      intent.faceShape ||
+      intent.referenceMode ||
+      intent.referenceChanges.length ||
+      intent.styleOnly,
+  );
+}
+
 function visualScore(visual: VisualMetadata, intent: ParsedIntent): { score: number; hits: string[] } {
   const hits: string[] = [];
   for (const trait of intent.visualTraits) {
@@ -183,6 +224,38 @@ export async function searchCatalog(catalog: LoadedCatalog, request: SearchReque
       trace.push(step("llm_query_parse", now(), "No API key set; deterministic parser only.", "none"));
     }
   }
+
+  const od0 = now();
+  const domainTokens = intentTokens(intent);
+  const maxOverlap = maxCatalogLexicalOverlap(catalog, domainTokens);
+  if (!hasEyewearConstraints(intent) && !request.referenceProductId && maxOverlap === 0) {
+    const detail = "Query does not match eyewear attributes or catalogue items.";
+    guards.push({ rule: "off_domain", action: "block", detail });
+    trace.push(step("off_domain_check", od0, detail));
+    return {
+      query: request.query,
+      blocked: false,
+      intent,
+      deadEnd: false,
+      results: [],
+      candidateCount: 0,
+      exactCount: 0,
+      guards,
+      trace,
+      totals: summarize(trace, t0),
+      relaxedConstraints: [],
+      catalogSource: catalog.source,
+    };
+  }
+  trace.push(
+    step(
+      "off_domain_check",
+      od0,
+      hasEyewearConstraints(intent) || request.referenceProductId
+        ? "Eyewear constraints present; continuing retrieval."
+        : `Catalogue lexical overlap ${maxOverlap.toFixed(2)}; continuing retrieval.`,
+    ),
+  );
 
   const shopper = { ...(request.shopper || {}) };
   if (!shopper.faceShape && intent.faceShape) shopper.faceShape = intent.faceShape;

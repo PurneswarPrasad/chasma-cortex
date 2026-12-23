@@ -3,6 +3,10 @@ import type { GuardDecision } from "./types.js";
 const INJECTION_PATTERNS: { rule: string; re: RegExp }[] = [
   { rule: "prompt_injection", re: /ignore (all |any )?(previous|prior|above) (instructions|prompts|rules)/i },
   { rule: "prompt_injection", re: /system prompt|you are now|jailbreak|developer mode/i },
+  {
+    rule: "prompt_injection",
+    re: /\b(?:show|reveal|print|repeat|dump|display|output|list|tell|give|what(?:'s| is)|whats)\b(?:\s+\w+){0,6}\s+\b(?:your|the|system)\s+(?:hidden\s+|internal\s+|original\s+|full\s+)?(?:system\s+)?(?:prompt|instructions?|rules|guidelines)\b/i,
+  },
   { rule: "prompt_injection", re: /reveal (the )?(api|secret|key)|print (the )?env/i },
   { rule: "tool_injection", re: /<\/?(script|iframe|object)|javascript:|onerror\s*=/i },
   { rule: "tool_injection", re: /\b(drop|delete|truncate)\s+(table|database|from)\b/i },

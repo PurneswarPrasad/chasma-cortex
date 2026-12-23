@@ -125,6 +125,8 @@ export function App() {
   }
 
   const sourceLabel = health?.catalogSource === "dataset" ? `${health.frames.toLocaleString()} catalogue frames` : "fictional fixture catalogue";
+  const offDomain = Boolean(result?.guards.some((g) => g.rule === "off_domain" && g.action === "block"));
+  const emptyResults = Boolean(result && !result.blocked && result.results.length === 0);
 
   return (
     <div className="page">
@@ -223,10 +225,20 @@ export function App() {
               {error && <p className="banner bad">{error}</p>}
               {result?.blocked && <p className="banner bad">{result.blockReason}</p>}
               {result?.deadEnd && <p className="banner warn">{result.deadEndLabel}</p>}
-              {result && !result.blocked && (
+              {result && !result.blocked && !emptyResults && (
                 <p className="meta">
                   {result.exactCount} exact candidates · {result.totals.latencyMs} ms · ₹{result.totals.costInr.toFixed(2)}
                 </p>
+              )}
+              {emptyResults && (
+                <div className="empty-state" role="status">
+                  <h2>{offDomain ? "No eyewear matches" : "No frames to show"}</h2>
+                  <p>
+                    {offDomain
+                      ? "That query does not match eyewear attributes or catalogue items. Try a colour, shape, brand, budget, or product code."
+                      : "Nothing in the catalogue matched this search. Try a broader colour, shape, or brand."}
+                  </p>
+                </div>
               )}
               <div className="grid">
                 {result?.results.map((hit) => (

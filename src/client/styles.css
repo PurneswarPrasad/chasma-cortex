@@ -58,6 +58,16 @@ h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; max-width: 16ch; }
 .banner { padding: 10px 12px; border-radius: 12px; }
 .banner.bad { background: #f8e8e6; color: var(--bad); }
 .banner.warn { background: #f8efe4; color: var(--warn); }
+.empty-state {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  margin-bottom: 12px;
+}
+.empty-state h2 { margin-bottom: 8px; }
+.empty-state p { margin: 0; color: var(--muted); max-width: 52ch; }
 .panel { padding: 20px; }
 pre { overflow: auto; background: #f3ece1; padding: 12px; border-radius: 12px; }
 .panel { overflow-x: auto; }

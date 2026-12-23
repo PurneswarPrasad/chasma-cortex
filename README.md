@@ -10,6 +10,7 @@ Judge and builder checks, curl commands, stress tests, and LLM key setup are in 
 
 ```bash
 npm install
+npm run build
 DATA_DIR=./data npm start
 ```
 
