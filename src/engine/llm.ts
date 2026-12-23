@@ -65,6 +65,7 @@ export const INTENT_SCHEMA = {
     },
     asksFaceSuit: { type: "BOOLEAN" },
     faceShape: { type: "STRING", nullable: true, enum: ["Round", "Square", "Oblong", "Heart", "Oval", "Diamond"] },
+    offDomain: { type: "BOOLEAN" },
   },
 } as const;
 
@@ -75,6 +76,8 @@ Rules:
 - "almost invisible", "barely notice", "dikhe hi nahi" => visualTraits ["minimal"].
 - colours are simple colour words such as black, blue, pink, tortoise, transparent, gold.
 - maxPriceInr only for an explicit budget ("under 1500", "1500 ke andar").
+- Set offDomain true when the query is a greeting (hello, hi, hey, hello world), small talk, a food/weather/unrelated topic (aloo, pizza), or gibberish with no eyewear shopping intent.
+- Set offDomain false for any eyewear query, brand, collection, SKU/model code, or fit/style request.
 - Output one JSON object, not an array.`;
 
 const SHAPES = ["Square", "Rectangle", "Round", "Cat Eye", "Geometric", "Aviator", "Clubmaster", "Oval", "Sports"];
@@ -186,6 +189,9 @@ export function normalizeLlmIntent(raw: unknown): Partial<ParsedIntent> | undefi
   const faceShape = pick(o.faceShape, FACE_SHAPES, { "heart shaped": "Heart", long: "Oblong" });
   if (faceShape) out.faceShape = faceShape;
   if (o.asksFaceSuit === true || faceShape) out.asksFaceSuit = true;
+
+  if (o.offDomain === true) out.offDomain = true;
+  else if (o.offDomain === false) out.offDomain = false;
 
   return out;
 }

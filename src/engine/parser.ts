@@ -307,6 +307,29 @@ export function intentTokens(intent: ParsedIntent): string[] {
     .filter((t) => t.length > 2 && !STOPWORDS.has(t));
 }
 
+export function hasEyewearConstraints(intent: ParsedIntent): boolean {
+  return Boolean(
+    intent.category ||
+      intent.gender ||
+      intent.colours.length ||
+      intent.shapes.length ||
+      intent.rim ||
+      intent.materials.length ||
+      intent.finishes.length ||
+      intent.size ||
+      intent.weight ||
+      intent.maxPriceInr != null ||
+      intent.brand ||
+      intent.collectionSport ||
+      intent.visualTraits.length ||
+      intent.asksFaceSuit ||
+      intent.faceShape ||
+      intent.referenceMode ||
+      intent.referenceChanges.length ||
+      intent.styleOnly,
+  );
+}
+
 export function mergeLlmIntent(base: ParsedIntent, llm: Partial<ParsedIntent>): ParsedIntent {
   const merged: ParsedIntent = { ...base, parser: "rules+llm", notes: [...base.notes, "Merged optional LLM parse; rule constraints kept."] };
   if (!merged.category && llm.category) merged.category = llm.category;
@@ -323,5 +346,6 @@ export function mergeLlmIntent(base: ParsedIntent, llm: Partial<ParsedIntent>): 
   if (llm.visualTraits?.length) merged.visualTraits = unique([...merged.visualTraits, ...llm.visualTraits]);
   if (llm.asksFaceSuit) merged.asksFaceSuit = true;
   if (!merged.faceShape && llm.faceShape) merged.faceShape = llm.faceShape;
+  if (!hasEyewearConstraints(base) && typeof llm.offDomain === "boolean") merged.offDomain = llm.offDomain;
   return merged;
 }

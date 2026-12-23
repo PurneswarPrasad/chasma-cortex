@@ -107,6 +107,7 @@ export interface ParsedIntent {
   styleOnly: boolean;
   notes: string[];
   parser: "rules" | "rules+llm";
+  offDomain?: boolean;
 }
 
 export interface GuardDecision {

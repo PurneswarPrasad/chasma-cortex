@@ -1,11 +1,58 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../src/engine/catalog";
+import { FIXTURE_FRAMES } from "../src/engine/fixture";
 import { parseIntentRules } from "../src/engine/parser";
 import { sanitizeQuery } from "../src/engine/sanitize";
 import { searchCatalog } from "../src/engine/search";
 import { fitWindow } from "../src/engine/faceRules";
+import type { CatalogFrame, LoadedCatalog } from "../src/engine/types";
+import { extractVisualMetadata } from "../src/engine/visual";
 
 const catalog = loadCatalog({ fixtureOnly: true });
+
+function namedFrame(base: CatalogFrame, overrides: Partial<CatalogFrame>): CatalogFrame {
+  return { ...base, ...overrides };
+}
+
+function catalogWithLookups(): LoadedCatalog {
+  const frames = [
+    ...FIXTURE_FRAMES,
+    namedFrame(FIXTURE_FRAMES[0], {
+      product_id: 910001,
+      product_name: "Hello Kitty Full Rim Round Kids Eyeglasses",
+      brand: "Lenskart",
+      title: "Hello Kitty",
+      collection: "Hello Kitty",
+      sub_collection: "Kids",
+      model_no: "HK-910001",
+      frame_shape: "Round",
+    }),
+    namedFrame(FIXTURE_FRAMES[0], {
+      product_id: 910002,
+      product_name: "Hustlr Black Square Eyeglasses",
+      brand: "Lenskart Hustlr",
+      title: "Hustlr",
+      collection: "Hustlr",
+      model_no: "HUSTLR-910002",
+    }),
+    namedFrame(FIXTURE_FRAMES[0], {
+      product_id: 910003,
+      product_name: "Vincent Chase Black Rectangle Eyeglasses",
+      brand: "Vincent Chase",
+      title: "Vincent Chase",
+      collection: "VC",
+      model_no: "VC E13788",
+      frame_shape: "Rectangle",
+    }),
+  ];
+  return {
+    frames,
+    byId: new Map(frames.map((frame) => [frame.product_id, frame])),
+    visual: new Map(frames.map((frame) => [frame.product_id, extractVisualMetadata(frame)])),
+    source: "fixture",
+    dataDir: null,
+  };
+}
 
 describe("sanitize and guards", () => {
   it("blocks prompt injection and poisoned actions", () => {
@@ -147,6 +194,46 @@ describe("search pipeline", () => {
       expect(result.guards.some((g) => g.rule === "off_domain" && g.action === "block")).toBe(true);
       expect(result.trace.some((s) => s.name === "off_domain_check")).toBe(true);
     }
+  });
+
+  it("returns zero results for greetings and unrelated queries even when Hello Kitty is in the catalogue", async () => {
+    const lookupCatalog = catalogWithLookups();
+    for (const query of ["hello", "hello world", "hi", "how are you", "test", "aloo", "pizza delivery"]) {
+      const result = await searchCatalog(lookupCatalog, { query, useLlm: false, limit: 12 });
+      expect(result.blocked, query).toBe(false);
+      expect(result.results, query).toHaveLength(0);
+      expect(result.exactCount, query).toBe(0);
+      expect(result.candidateCount, query).toBe(0);
+      expect(result.deadEnd, query).toBe(false);
+      expect(result.guards.some((g) => g.rule === "off_domain" && g.action === "block"), query).toBe(true);
+    }
+  });
+
+  it("returns only matching frames for collection, brand, and SKU lookups", async () => {
+    const lookupCatalog = catalogWithLookups();
+
+    const helloKitty = await searchCatalog(lookupCatalog, { query: "Hello Kitty", useLlm: false, limit: 12 });
+    expect(helloKitty.guards.some((g) => g.rule === "off_domain")).toBe(false);
+    expect(helloKitty.results.length).toBeGreaterThan(0);
+    expect(helloKitty.exactCount).toBe(1);
+    expect(helloKitty.candidateCount).toBe(1);
+    expect(helloKitty.results.every((hit) => /hello kitty/i.test(`${hit.frame.product_name} ${hit.frame.collection}`))).toBe(true);
+
+    const helloKittyGlasses = await searchCatalog(lookupCatalog, { query: "hello kitty glasses", useLlm: false, limit: 12 });
+    expect(helloKittyGlasses.guards.some((g) => g.rule === "off_domain")).toBe(false);
+    expect(helloKittyGlasses.results.length).toBeGreaterThan(0);
+
+    const hustlr = await searchCatalog(lookupCatalog, { query: "Hustlr", useLlm: false, limit: 12 });
+    expect(hustlr.guards.some((g) => g.rule === "off_domain")).toBe(false);
+    expect(hustlr.results.length).toBeGreaterThan(0);
+    expect(hustlr.exactCount).toBe(1);
+    expect(hustlr.results.every((hit) => /hustlr/i.test(hit.frame.brand))).toBe(true);
+
+    const sku = await searchCatalog(lookupCatalog, { query: "VC E13788", useLlm: false, limit: 12 });
+    expect(sku.guards.some((g) => g.rule === "off_domain")).toBe(false);
+    expect(sku.results.length).toBeGreaterThan(0);
+    expect(sku.exactCount).toBe(1);
+    expect(sku.results.every((hit) => hit.frame.model_no === "VC E13788" || /vincent chase/i.test(hit.frame.brand))).toBe(true);
   });
 
   it("still retrieves brand, SKU, and dead-end queries", async () => {
