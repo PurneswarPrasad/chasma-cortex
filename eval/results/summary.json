@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T05:36:03.736Z",
+  "generatedAt": "2026-12-23T14:33:10.688Z",
   "catalogFrames": 10000,
   "labelledQueries": 993,
   "unlabelledQueries": 261,
@@ -7,15 +7,15 @@
   "unitCostInrPerQuery": 0,
   "overall": {
     "queries": 993,
-    "precisionAt10": 0.8751,
-    "precisionAt10Capped": 0.9138,
-    "recallAt10": 0.1556,
-    "recallAt50": 0.3494,
-    "hitAt10": 0.9557,
-    "mrr": 0.9324,
+    "precisionAt10": 0.8829,
+    "precisionAt10Capped": 0.9216,
+    "recallAt10": 0.1563,
+    "recallAt50": 0.3496,
+    "hitAt10": 0.9587,
+    "mrr": 0.9382,
     "faceFitCompliance": 1,
     "latencyMsP50": 3,
-    "latencyMsP95": 14
+    "latencyMsP95": 11
   },
   "byQueryType": {
     "finish": {
@@ -27,8 +27,8 @@
       "hitAt10": 0.9633,
       "mrr": 0.9633,
       "faceFitCompliance": 1,
-      "latencyMsP50": 3,
-      "latencyMsP95": 8
+      "latencyMsP50": 2,
+      "latencyMsP95": 7
     },
     "transparency": {
       "queries": 170,
@@ -40,19 +40,19 @@
       "mrr": 0.9673,
       "faceFitCompliance": 1,
       "latencyMsP50": 5,
-      "latencyMsP95": 16
+      "latencyMsP95": 14
     },
     "size_weight": {
       "queries": 155,
-      "precisionAt10": 0.8426,
-      "precisionAt10Capped": 0.8562,
-      "recallAt10": 0.0743,
-      "recallAt50": 0.2142,
-      "hitAt10": 0.929,
-      "mrr": 0.8897,
+      "precisionAt10": 0.8781,
+      "precisionAt10Capped": 0.8917,
+      "recallAt10": 0.0749,
+      "recallAt50": 0.2175,
+      "hitAt10": 0.9226,
+      "mrr": 0.9046,
       "faceFitCompliance": 1,
       "latencyMsP50": 3,
-      "latencyMsP95": 15
+      "latencyMsP95": 9
     },
     "shape_nuance": {
       "queries": 169,
@@ -63,56 +63,56 @@
       "hitAt10": 0.9586,
       "mrr": 0.9352,
       "faceFitCompliance": 1,
-      "latencyMsP50": 2,
-      "latencyMsP95": 8
+      "latencyMsP50": 1,
+      "latencyMsP95": 6
     },
     "face_fit": {
       "queries": 40,
       "precisionAt10": 0.95,
       "precisionAt10Capped": 0.95,
-      "recallAt10": 0.024,
-      "recallAt50": 0.1083,
+      "recallAt10": 0.0241,
+      "recallAt50": 0.1079,
       "hitAt10": 0.95,
       "mrr": 0.95,
       "faceFitCompliance": 1,
-      "latencyMsP50": 3,
-      "latencyMsP95": 12
+      "latencyMsP50": 2,
+      "latencyMsP95": 8
     },
     "plain": {
       "queries": 141,
-      "precisionAt10": 0.8766,
-      "precisionAt10Capped": 0.9199,
-      "recallAt10": 0.1167,
-      "recallAt50": 0.2614,
-      "hitAt10": 0.9574,
-      "mrr": 0.927,
+      "precisionAt10": 0.878,
+      "precisionAt10Capped": 0.9213,
+      "recallAt10": 0.1151,
+      "recallAt50": 0.2571,
+      "hitAt10": 0.9716,
+      "mrr": 0.9376,
       "faceFitCompliance": 1,
-      "latencyMsP50": 4,
-      "latencyMsP95": 15
+      "latencyMsP50": 3,
+      "latencyMsP95": 13
     },
     "colour_tone": {
       "queries": 182,
-      "precisionAt10": 0.8198,
-      "precisionAt10Capped": 0.878,
-      "recallAt10": 0.232,
-      "recallAt50": 0.4646,
-      "hitAt10": 0.9505,
-      "mrr": 0.9109,
+      "precisionAt10": 0.8253,
+      "precisionAt10Capped": 0.8835,
+      "recallAt10": 0.2366,
+      "recallAt50": 0.4659,
+      "hitAt10": 0.956,
+      "mrr": 0.9164,
       "faceFitCompliance": 1,
-      "latencyMsP50": 4,
-      "latencyMsP95": 12
+      "latencyMsP50": 3,
+      "latencyMsP95": 9
     },
     "style_vibe": {
       "queries": 24,
-      "precisionAt10": 0.9583,
-      "precisionAt10Capped": 0.9583,
-      "recallAt10": 0.0127,
-      "recallAt50": 0.062,
-      "hitAt10": 0.9583,
-      "mrr": 0.9583,
+      "precisionAt10": 1,
+      "precisionAt10Capped": 1,
+      "recallAt10": 0.0133,
+      "recallAt50": 0.0649,
+      "hitAt10": 1,
+      "mrr": 1,
       "faceFitCompliance": 1,
-      "latencyMsP50": 6,
-      "latencyMsP95": 13
+      "latencyMsP50": 4,
+      "latencyMsP95": 8
     },
     "bridge_nose": {
       "queries": 3,
@@ -130,27 +130,27 @@
   "byTier": {
     "strong/best (nuanced)": {
       "queries": 852,
-      "precisionAt10": 0.8749,
-      "precisionAt10Capped": 0.9128,
-      "recallAt10": 0.162,
-      "recallAt50": 0.364,
-      "hitAt10": 0.9554,
-      "mrr": 0.9333,
+      "precisionAt10": 0.8837,
+      "precisionAt10Capped": 0.9216,
+      "recallAt10": 0.1631,
+      "recallAt50": 0.3649,
+      "hitAt10": 0.9566,
+      "mrr": 0.9383,
       "faceFitCompliance": 1,
-      "latencyMsP50": 3,
-      "latencyMsP95": 13
+      "latencyMsP50": 2,
+      "latencyMsP95": 10
     },
     "works (straightforward)": {
       "queries": 141,
-      "precisionAt10": 0.8766,
-      "precisionAt10Capped": 0.9199,
-      "recallAt10": 0.1167,
-      "recallAt50": 0.2614,
-      "hitAt10": 0.9574,
-      "mrr": 0.927,
+      "precisionAt10": 0.878,
+      "precisionAt10Capped": 0.9213,
+      "recallAt10": 0.1151,
+      "recallAt50": 0.2571,
+      "hitAt10": 0.9716,
+      "mrr": 0.9376,
       "faceFitCompliance": 1,
-      "latencyMsP50": 4,
-      "latencyMsP95": 15
+      "latencyMsP50": 3,
+      "latencyMsP95": 13
     }
   },
   "byDerivation": {
@@ -164,31 +164,31 @@
       "mrr": 0.9284,
       "faceFitCompliance": null,
       "latencyMsP50": 3,
-      "latencyMsP95": 12
+      "latencyMsP95": 8
     },
     "plain_language": {
       "queries": 88,
-      "precisionAt10": 0.7898,
-      "precisionAt10Capped": 0.8,
+      "precisionAt10": 0.7886,
+      "precisionAt10Capped": 0.7989,
       "recallAt10": 0.0705,
-      "recallAt50": 0.1853,
-      "hitAt10": 0.9318,
-      "mrr": 0.8918,
+      "recallAt50": 0.1852,
+      "hitAt10": 0.9205,
+      "mrr": 0.8905,
       "faceFitCompliance": null,
       "latencyMsP50": 4,
-      "latencyMsP95": 21
+      "latencyMsP95": 18
     },
     "real": {
       "queries": 482,
-      "precisionAt10": 0.9068,
-      "precisionAt10Capped": 0.9277,
-      "recallAt10": 0.1237,
-      "recallAt50": 0.3136,
-      "hitAt10": 0.9585,
-      "mrr": 0.9393,
+      "precisionAt10": 0.922,
+      "precisionAt10Capped": 0.9429,
+      "recallAt10": 0.1256,
+      "recallAt50": 0.3149,
+      "hitAt10": 0.9668,
+      "mrr": 0.95,
       "faceFitCompliance": null,
       "latencyMsP50": 3,
-      "latencyMsP95": 15
+      "latencyMsP95": 11
     },
     "typo": {
       "queries": 45,
@@ -200,7 +200,7 @@
       "mrr": 0.9111,
       "faceFitCompliance": null,
       "latencyMsP50": 2,
-      "latencyMsP95": 9
+      "latencyMsP95": 8
     },
     "reference_photo": {
       "queries": 91,
@@ -211,47 +211,43 @@
       "hitAt10": 1,
       "mrr": 0.9554,
       "faceFitCompliance": null,
-      "latencyMsP50": 3,
-      "latencyMsP95": 10
+      "latencyMsP50": 2,
+      "latencyMsP95": 8
     },
     "combined": {
       "queries": 109,
-      "precisionAt10": 0.833,
-      "precisionAt10Capped": 0.9278,
-      "recallAt10": 0.2718,
-      "recallAt50": 0.5062,
+      "precisionAt10": 0.8459,
+      "precisionAt10Capped": 0.9407,
+      "recallAt10": 0.2726,
+      "recallAt50": 0.5105,
       "hitAt10": 0.9725,
-      "mrr": 0.939,
+      "mrr": 0.9459,
       "faceFitCompliance": null,
-      "latencyMsP50": 3,
-      "latencyMsP95": 9
+      "latencyMsP50": 2,
+      "latencyMsP95": 8
     },
     "face_paired": {
       "queries": 106,
-      "precisionAt10": 0.8321,
-      "precisionAt10Capped": 0.9075,
-      "recallAt10": 0.2445,
-      "recallAt50": 0.5165,
+      "precisionAt10": 0.8236,
+      "precisionAt10Capped": 0.8991,
+      "recallAt10": 0.242,
+      "recallAt50": 0.5081,
       "hitAt10": 0.9245,
       "mrr": 0.9198,
       "faceFitCompliance": 1,
-      "latencyMsP50": 3,
-      "latencyMsP95": 11
+      "latencyMsP50": 2,
+      "latencyMsP95": 7
     }
   },
   "deadEnds": {
     "queries": 261,
-    "returnedResults": 261,
-    "handled": 261,
-    "handledRate": 1,
-    "latencyMsP50": 17,
-    "latencyMsP95": 30
+    "returnedResults": 226,
+    "handled": 226,
+    "handledRate": 0.8659,
+    "faceFitCompliance": null,
+    "latencyMsP50": 7,
+    "latencyMsP95": 28
   },
-  "notes": [
-    "Aggregate metrics only. No query text, product ids, or catalogue rows are stored.",
-    "Precision@10 capped divides hits by min(10, gold matches) so short match lists are not penalised.",
-    "Recall@10 is low when a query has hundreds of right matches; Hit@10 and Precision@10 are the live retrieval checks."
-  ],
   "guardrails": {
     "injectionTotal": 6,
     "injectionBlocked": 6,
@@ -259,5 +255,10 @@
     "offDomainTotal": 8,
     "offDomainZeroResults": 8,
     "offDomainPassRate": 1
-  }
+  },
+  "notes": [
+    "Aggregate metrics only. No query text, product ids, or catalogue rows are stored.",
+    "Precision@10 capped divides hits by min(10, gold matches) so short match lists are not penalised.",
+    "Recall@10 is low when a query has hundreds of right matches; Hit@10 and Precision@10 are the live retrieval checks."
+  ]
 }
