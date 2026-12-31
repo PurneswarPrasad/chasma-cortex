@@ -1,0 +1,27 @@
+{
+  "source": "eval/results/summary.json from the last full deterministic Track 05 run",
+  "labelledQueries": 993,
+  "catalogFrames": 10000,
+  "published": {
+    "precisionAt10": 0.883,
+    "hitAt10": 0.959,
+    "mrr": 0.938,
+    "injectionBlocked": 6,
+    "injectionTotal": 6,
+    "offDomainZeroResults": 8,
+    "offDomainTotal": 8
+  },
+  "floors": {
+    "precisionAt10": 0.87,
+    "hitAt10": 0.945,
+    "mrr": 0.92,
+    "faceFitCompliance": 1,
+    "injectionBlocked": 6,
+    "offDomainZeroResults": 8
+  },
+  "notes": [
+    "Floors sit a little under the published deterministic baselines so a tiny numeric wobble does not fail CI.",
+    "A drop below a floor is treated as a meaningful regression.",
+    "Full retrieval metrics need the confidential Track 05 files, which are not in git. CI checks fixture guardrails and the committed summary against these floors."
+  ]
+}

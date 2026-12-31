@@ -3,15 +3,24 @@ uploads/
 data/
 *.xlsx
 *.xls
+*.xlsm
 *.csv
 *.zip
+*.tar
 *.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
 *.parquet
 
 # Secrets
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
+*.pem
 
 # Vision / eval private caches (may contain catalogue-derived rows)
 .cache/
@@ -26,3 +35,5 @@ dist-server/
 coverage/
 *.log
 .DS_Store
+.verify-artifacts/
+.env.verify-bak

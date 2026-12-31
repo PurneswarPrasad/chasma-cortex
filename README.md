@@ -4,7 +4,7 @@ Modular eyewear search over a ~10,000 frame catalogue. The engine parses plain l
 
 Lenskart catalogue files, query sheets, match lists, and API keys stay out of git. The app runs on a tiny fictional fixture when the Track 05 files are absent, and on the real pack when those files are present locally.
 
-Judge and builder checks, curl commands, stress tests, and LLM key setup are in **[TESTING_AND_API_GUIDE.md](./TESTING_AND_API_GUIDE.md)**.
+Judge and builder checks, curl commands, stress tests, and LLM key setup are in **[TESTING_AND_API_GUIDE.md](./TESTING_AND_API_GUIDE.md)**. Future coding agents should follow **[.cursor/skills/verify/SKILL.md](./.cursor/skills/verify/SKILL.md)** and attach eval output plus app-run evidence to every pull request.
 
 ## One-command run on new data
 
@@ -73,11 +73,17 @@ Copy `.env.example` to `.env` if you want optional model keys. The server loads 
 
 Provider wiring, key sources, and the ₹0 baseline are documented in [TESTING_AND_API_GUIDE.md](./TESTING_AND_API_GUIDE.md#3-llm-api-key-integration).
 
-## Tests
+## Tests and verification
 
 ```bash
 npm test
+npm run eval:ci
+bash .cursor/skills/verify/scripts/verify.sh
 ```
+
+`npm run eval` still needs the confidential Track 05 files. `npm run eval:ci` is the deterministic gate that CI can run on a clean clone: it checks the committed aggregate summary, runs fixture guardrails, and skips the 993-query retrieval eval when those files are absent.
+
+GitHub Actions runs typecheck, tests, build, `eval:ci`, and the confidential-file guard on every pull request.
 
 ## Deploy
 
@@ -92,4 +98,4 @@ docker run --rm -p 8787:8787 -e PORT=8787 agentic-search
 
 ## Confidentiality
 
-Do not commit `uploads/`, `data/`, `.xlsx`, `.csv`, `.zip`, `.env`, or vision caches. `git ls-files` should show source, docs, and aggregate eval metrics only.
+Do not commit `uploads/`, `data/`, `.xlsx`, `.csv`, archives, `.env`, or vision caches. `git ls-files` should show source, docs, and aggregate eval metrics only. `npm install` wires a pre-commit hook, and CI fails if those files or API-key-like strings appear in the tree or pull-request diff.

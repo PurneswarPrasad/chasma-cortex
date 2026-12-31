@@ -12,9 +12,13 @@
     "start": "tsx src/server/index.ts",
     "eval": "tsx src/eval/run.ts",
     "eval:slice": "tsx src/eval/run.ts --slice",
+    "eval:ci": "tsx src/eval/ci.ts",
     "index-vision": "tsx src/scripts/indexVision.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "check:confidential": "node scripts/check-confidential.mjs --tree",
+    "verify": "bash .cursor/skills/verify/scripts/verify.sh",
+    "prepare": "node scripts/install-git-hooks.mjs"
   },
   "engines": {
     "node": ">=20"
