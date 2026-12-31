@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    name: typecheck, test, build, eval, confidential guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Deterministic eval gate
+        run: npm run eval:ci
+        env:
+          GEMINI_API_KEY: ""
+          OPENAI_API_KEY: ""
+          SARVAM_API_KEY: ""
+
+      - name: Confidential and secret guard
+        run: |
+          node scripts/check-confidential.mjs --tree
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}"
+            node scripts/check-confidential.mjs --diff "origin/${{ github.base_ref }}"
+          fi
